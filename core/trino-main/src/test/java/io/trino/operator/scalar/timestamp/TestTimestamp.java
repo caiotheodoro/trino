@@ -1512,6 +1512,37 @@ public class TestTimestamp
     }
 
     @Test
+    public void testCastToTimestampWithTimeZoneAmbiguousLocalTime()
+    {
+        Session warsaw = assertions.sessionBuilder()
+                .setTimeZoneKey(getTimeZoneKey("Europe/Warsaw"))
+                .build();
+        Session newYork = assertions.sessionBuilder()
+                .setTimeZoneKey(getTimeZoneKey("America/New_York"))
+                .build();
+
+        assertThat(assertions.expression("CAST(TIMESTAMP '2021-10-31 02:30' AS TIMESTAMP(0) WITH TIME ZONE)", warsaw))
+                .matches("TIMESTAMP '2021-10-31 02:30 Europe/Warsaw'");
+        assertThat(assertions.expression("CAST(TIMESTAMP '2021-10-31 02:30:00.123' AS TIMESTAMP(3) WITH TIME ZONE)", warsaw))
+                .matches("TIMESTAMP '2021-10-31 02:30:00.123 Europe/Warsaw'");
+        assertThat(assertions.expression("CAST(TIMESTAMP '2021-10-31 02:30:00.123456789' AS TIMESTAMP(3) WITH TIME ZONE)", warsaw))
+                .matches("TIMESTAMP '2021-10-31 02:30:00.123 Europe/Warsaw'");
+        assertThat(assertions.expression("CAST(TIMESTAMP '2021-10-31 02:30:00.123456' AS TIMESTAMP(6) WITH TIME ZONE)", warsaw))
+                .matches("TIMESTAMP '2021-10-31 02:30:00.123456 Europe/Warsaw'");
+        assertThat(assertions.expression("CAST(TIMESTAMP '2021-10-31 02:30:00.123456789123' AS TIMESTAMP(12) WITH TIME ZONE)", warsaw))
+                .matches("TIMESTAMP '2021-10-31 02:30:00.123456789123 Europe/Warsaw'");
+
+        assertThat(assertions.expression("CAST(TIMESTAMP '2021-11-07 01:30' AS TIMESTAMP(0) WITH TIME ZONE)", newYork))
+                .matches("TIMESTAMP '2021-11-07 01:30 America/New_York'");
+        assertThat(assertions.expression("CAST(TIMESTAMP '2021-11-07 01:30:00.123' AS TIMESTAMP(3) WITH TIME ZONE)", newYork))
+                .matches("TIMESTAMP '2021-11-07 01:30:00.123 America/New_York'");
+        assertThat(assertions.expression("CAST(TIMESTAMP '2021-11-07 01:30:00.123456' AS TIMESTAMP(6) WITH TIME ZONE)", newYork))
+                .matches("TIMESTAMP '2021-11-07 01:30:00.123456 America/New_York'");
+        assertThat(assertions.expression("CAST(TIMESTAMP '2021-11-07 01:30:00.123456789123' AS TIMESTAMP(12) WITH TIME ZONE)", newYork))
+                .matches("TIMESTAMP '2021-11-07 01:30:00.123456789123 America/New_York'");
+    }
+
+    @Test
     public void testCastToJson()
     {
         assertThat(assertions.expression("CAST(TIMESTAMP '2020-05-01 12:34:56' AS JSON)")).matches("JSON '\"2020-05-01 12:34:56\"'");
@@ -2678,6 +2709,28 @@ public class TestTimestamp
         assertThat(assertions.expression("with_timezone(TIMESTAMP '2020-05-01 12:34:56.1234567891', 'America/Los_Angeles')")).matches("TIMESTAMP '2020-05-01 12:34:56.1234567891 America/Los_Angeles'");
         assertThat(assertions.expression("with_timezone(TIMESTAMP '2020-05-01 12:34:56.12345678912', 'America/Los_Angeles')")).matches("TIMESTAMP '2020-05-01 12:34:56.12345678912 America/Los_Angeles'");
         assertThat(assertions.expression("with_timezone(TIMESTAMP '2020-05-01 12:34:56.123456789123', 'America/Los_Angeles')")).matches("TIMESTAMP '2020-05-01 12:34:56.123456789123 America/Los_Angeles'");
+    }
+
+    @Test
+    public void testWithTimeZoneAmbiguousLocalTime()
+    {
+        assertThat(assertions.expression("with_timezone(TIMESTAMP '2021-10-31 02:30', 'Europe/Warsaw')"))
+                .matches("TIMESTAMP '2021-10-31 02:30 Europe/Warsaw'");
+        assertThat(assertions.expression("with_timezone(TIMESTAMP '2021-10-31 02:30:00.123', 'Europe/Warsaw')"))
+                .matches("TIMESTAMP '2021-10-31 02:30:00.123 Europe/Warsaw'");
+        assertThat(assertions.expression("with_timezone(TIMESTAMP '2021-10-31 02:30:00.123456', 'Europe/Warsaw')"))
+                .matches("TIMESTAMP '2021-10-31 02:30:00.123456 Europe/Warsaw'");
+        assertThat(assertions.expression("with_timezone(TIMESTAMP '2021-10-31 02:30:00.123456789123', 'Europe/Warsaw')"))
+                .matches("TIMESTAMP '2021-10-31 02:30:00.123456789123 Europe/Warsaw'");
+
+        assertThat(assertions.expression("with_timezone(TIMESTAMP '2021-11-07 01:30', 'America/New_York')"))
+                .matches("TIMESTAMP '2021-11-07 01:30 America/New_York'");
+        assertThat(assertions.expression("with_timezone(TIMESTAMP '2021-11-07 01:30:00.123', 'America/New_York')"))
+                .matches("TIMESTAMP '2021-11-07 01:30:00.123 America/New_York'");
+        assertThat(assertions.expression("with_timezone(TIMESTAMP '2021-11-07 01:30:00.123456', 'America/New_York')"))
+                .matches("TIMESTAMP '2021-11-07 01:30:00.123456 America/New_York'");
+        assertThat(assertions.expression("with_timezone(TIMESTAMP '2021-11-07 01:30:00.123456789123', 'America/New_York')"))
+                .matches("TIMESTAMP '2021-11-07 01:30:00.123456789123 America/New_York'");
     }
 
     @Test

@@ -82,6 +82,16 @@ public final class DateTimeZoneIndex
         return getDateTimeZone(unpackZoneKey(dateTimeWithTimeZone));
     }
 
+    public static long convertLocalToUtc(DateTimeZone zone, long localMillis)
+    {
+        long utcMillis = zone.convertLocalToUTC(localMillis, false);
+
+        // DateTimeZone.convertLocalToUTC resolves an overlap to the earlier or later instant
+        // depending on the offset at the local time interpreted as a UTC instant. Resolve all
+        // overlaps to the first occurrence instead, consistently with timestamp literals.
+        return zone.adjustOffset(utcMillis, false);
+    }
+
     public static long packDateTimeWithZone(DateTime dateTime)
     {
         return DateTimeEncoding.packDateTimeWithZone(dateTime.getMillis(), dateTime.getZone().getID());
